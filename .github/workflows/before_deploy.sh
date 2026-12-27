@@ -210,15 +210,28 @@ EOF
     fakeroot dpkg-deb -Zgzip --build "$tempdir" "${dpkgname}_${version}_${architecture}.deb"
 }
 
+# The .rpm installs the .deb's files. Fedora and openSUSE have no 32-bit
+# release, and the musl build is the same program again.
+make_rpm() {
+    case $TARGET in
+        x86_64-unknown-linux-gnu | aarch64-unknown-linux-gnu)
+            scripts/build-rpm.sh "${PACKAGE_NAME}"_*.deb .
+            ;;
+        *)
+            echo "make_rpm: skipping target '${TARGET}'" >&2
+            ;;
+    esac
+}
 
 main() {
-    # generated once, shipped in the archive and the .deb
+    # generated once, shipped in the archive, the .deb and the .rpm
     notices_dir=$(mktemp -d 2>/dev/null || mktemp -d -t tmp)
     notices "$notices_dir"
 
     pack
     if [[ $TARGET = *linux* ]]; then
       make_deb
+      make_rpm
     fi
     rm -r "$notices_dir"
 }
