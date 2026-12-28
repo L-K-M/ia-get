@@ -53,7 +53,7 @@ src/
 
 - ia-get's own code is MIT (`LICENSE`). Keep `Cargo.toml`, the .deb copyright file in `.github/workflows/before_deploy.sh` and the README consistent with it; CI checks the `Cargo.toml` field.
 - Before adding a dependency, vendored file or bundled asset, confirm its license allows redistribution in the release binaries. Never vendor third-party code without its license file.
-- `scripts/rust-notices.py` builds `Third-Party-Notices.txt` from the crates linked into each release target and fails on a crate without license text; record gaps as explicit overrides in `licenses/rust-overrides.json`. `before_deploy.sh` ships it with `Rust-Licenses.html` in every archive and .deb, and `verify_notices.sh` checks the packages in CI and before release upload; keep both passing. When stable rustc moves to a new musl, the musl release check fails until the musl entry in `licenses/rust-overrides.json` and its text in `licenses/rust/` are updated.
+- `scripts/rust-notices.py` builds `Third-Party-Notices.txt` from the crates linked into each release target and fails on a crate without license text; record gaps as explicit overrides in `licenses/rust-overrides.json`. `before_deploy.sh` ships it with `Rust-Licenses.html` in every archive, .deb and .rpm, and `verify_notices.sh` checks the archive and the .deb in CI and before release upload; keep both passing. When stable rustc moves to a new musl, the musl release check fails until the musl entry in `licenses/rust-overrides.json` and its text in `licenses/rust/` are updated.
 
 ## Platform Support
 
@@ -66,3 +66,7 @@ Use `nix build` to verify cross-platform compatibility.
 - Update README.md for new features or usage changes
 - Include examples in help text
 - Document Internet Archive API specifics or limitations
+
+## Linux packages
+
+`before_deploy.sh` builds the .deb, and `scripts/build-rpm.sh` repacks it as an .rpm with `rpm/ia-get.spec`. A file added to the .deb must be named in the spec, or the build fails. `scripts/test-rpm.sh` installs the .rpm in Fedora and openSUSE containers (needs Docker).

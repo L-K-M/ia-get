@@ -72,6 +72,12 @@ jobs:
             DEBIAN_FRONTEND=noninteractive sudo apt-get -y install binutils-aarch64-linux-gnu
           fi
 
+      - name: Install rpmbuild
+        if: endsWith(matrix.job.target, '64-unknown-linux-gnu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm
+
       - name: Packaging final binary
         shell: bash
         env:
@@ -90,6 +96,10 @@ jobs:
           OS_NAME: ${{ matrix.job.os }}
         run: ./.github/workflows/verify_notices.sh
 
+      - name: Install the .rpm on Fedora and openSUSE
+        if: matrix.job.target == 'x86_64-unknown-linux-gnu'
+        run: scripts/test-rpm.sh ia-get-*.x86_64.rpm ia-get --version
+
       - name: Releasing assets
         uses: softprops/action-gh-release@v2
         if: github.ref_type == 'tag'
@@ -97,5 +107,6 @@ jobs:
           files: |
             ia-get-*-${{ matrix.job.target }}.*
             ia-get*.deb
+            ia-get*.rpm
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

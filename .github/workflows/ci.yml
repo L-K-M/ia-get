@@ -40,8 +40,12 @@ jobs:
           done
       - name: Build release
         run: cargo build --release --target x86_64-unknown-linux-gnu
-      # Package the Linux archive and .deb as release.yml does, with a dummy
-      # version, so the notices check below sees the real artifacts.
+      - name: Install rpmbuild
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm
+      # Package the Linux archive, .deb and .rpm as release.yml does, with a
+      # dummy version, so the checks below see the real artifacts.
       - name: Package release artifacts
         env:
           TARGET: x86_64-unknown-linux-gnu
@@ -55,3 +59,5 @@ jobs:
           TARGET: x86_64-unknown-linux-gnu
           OS_NAME: ubuntu-latest
         run: ./.github/workflows/verify_notices.sh
+      - name: Install the .rpm on Fedora and openSUSE
+        run: scripts/test-rpm.sh ia-get-0.0.0-1.x86_64.rpm ia-get --version
